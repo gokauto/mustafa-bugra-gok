@@ -5,7 +5,9 @@ const VV='M-37,-1 L-22,-1 L0,40 L22,-1 L37,-1 L0,62 Z';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),
  eo=x=>x===1?1:1-Math.pow(2,-10*x),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ei=x=>x*x*x,lerp=(a,b,k)=>a+(b-a)*k;
 let stop=true,tok=0,T=null,ready=null;
-const MOVE=380,HOLD=400,STEP=MOVE+HOLD,A0=450,N=B.length,LAST=A0+(N-1)*STEP,CV=LAST+180,CVD=750,EM=CV+600,TX=EM+380,LIFT=EM+1650,END=LIFT+650;
+const MOVE=380,HOLD=400,STEP=MOVE+HOLD,A0=450,N=B.length,LAST=A0+(N-1)*STEP,CV=LAST+180,CVD=750,EM=1e9,
+ W0=CV+CVD-100,TR1=W0+1400,RIM0=TR1+150,EYE0=RIM0+550,BL=EYE0+1100,EYEOUT=BL+480,O0=EYEOUT+150,O1=O0+650,GK0=O1+150,WG0=GK0+600,
+ P0=WG0+850,P1=P0+2100,U0=P1+250,U1=U0+900,SUB0=U0+300,LIFT=U1+700,END=LIFT+650;
 
 // ---- sound: synthesized in the browser (no files). whooshes as logos swing past, a low rumble for the final emblem.
 const SND={ctx:null,out:null,noise:null,muted:false};
@@ -31,13 +33,161 @@ const rumble=()=>{if(!live())return;const c=SND.ctx,t=c.currentTime,D=1.6;
  og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.7,t+.03);og.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(og);og.connect(SND.out);o.start(t);o.stop(t+1.25);
  // airy tail
  setTimeout(()=>whoosh(.9,.22,400,1600,false),60)};
+const blip=(f=900,d=.06,lvl=.2)=>{if(!live())return;const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
+ o.connect(g);g.connect(SND.out);o.start(t);o.stop(t+d+.08)};
+const roll=(D=1.4)=>{if(!live())return;const c=SND.ctx,t=c.currentTime,n=noiseSrc(c),lp=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+ lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(220,t+D);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.12);g.gain.setValueAtTime(.55,t+D*.6);g.gain.exponentialRampToValueAtTime(.0001,t+D);
+ lfo.frequency.setValueAtTime(16,t);lfo.frequency.exponentialRampToValueAtTime(2.5,t+D);lg.gain.value=.22;lfo.connect(lg);lg.connect(g.gain);
+ n.connect(lp);lp.connect(g);g.connect(SND.out);n.start(t);lfo.start(t);n.stop(t+D+.05);lfo.stop(t+D+.05)};
+const engine=(D=2,f0=55,f1=120,lvl=.35)=>{if(!live())return;const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),o2=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
+ o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+D*.65);o2.frequency.setValueAtTime(f0/2,t);o2.frequency.exponentialRampToValueAtTime(f1/2,t+D*.65);
+ lp.type='lowpass';lp.frequency.setValueAtTime(420,t);lp.frequency.exponentialRampToValueAtTime(1100,t+D*.6);lp.Q.value=2;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.18);g.gain.setValueAtTime(lvl,t+D*.7);g.gain.exponentialRampToValueAtTime(.0001,t+D);
+ o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(SND.out);o.start(t);o2.start(t);o.stop(t+D+.05);o2.stop(t+D+.05)};
 const sndBtn=()=>{const b=$('isnd');if(!b)return;const on=live();b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Sesi kapat':'Sesi aç';b.classList.toggle('off',!on)};
 const sndToggle=()=>{const c=actx();if(!c)return;
  if(c.state!=='running'||SND.muted){SND.muted=false;c.resume().then(sndBtn,sndBtn)}else{SND.muted=true;sndBtn()}
  try{localStorage.setItem('gk-snd',SND.muted?'0':'1')}catch(e){}sndBtn()};
 const end=()=>{stop=true;try{sessionStorage.setItem('gk-intro','1')}catch(e){}H.classList.remove('intro');if(T)T.r.setAnimationLoop(null)};
 
+// ---- 2D finale on black: a wheel rolls in, its rim drops out, an eye blinks inside the tyre,
+// the tyre becomes the Ö of GÖK, G and K slide in, the wings open, a car tows AUTO into place.
+const NS='http://www.w3.org/2000/svg',GB=-95,AB=225,TY=40,RL=150,CS=1.4;
+const bko=(p,s=1.70158)=>1+(s+1)*Math.pow(p-1,3)+s*Math.pow(p-1,2);
+const bnc=x=>{const n=7.5625,d=2.75;if(x<1/d)return n*x*x;if(x<2/d)return n*(x-=1.5/d)*x+.75;if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;return n*(x-=2.625/d)*x+.984375};
+const WS={};
+const tf=(e,s)=>e.setAttribute('transform',s),op=(e,v)=>e.setAttribute('opacity',v<=0?0:v>=1?1:v.toFixed(3));
+function buildW(){
+ const r2=(a,r)=>[(Math.cos(a)*r).toFixed(1),(Math.sin(a)*r).toFixed(1)];let win='',lug='',spk='';
+ for(let k=0;k<5;k++){const c=(k*72-90+36)*Math.PI/180,w=23*Math.PI/180,a0=c-w,a1=c+w,[p,q]=r2(a0,31),[u,v]=r2(a0,71),[x,y]=r2(a1,71),[m,n]=r2(a1,31);
+  win+=`<path d="M${p},${q}L${u},${v}A71,71 0 0 1 ${x},${y}L${m},${n}A31,31 0 0 0 ${p},${q}Z"/>`;
+  const [lx,ly]=r2((k*72-90)*Math.PI/180,14);lug+=`<circle cx="${lx}" cy="${ly}" r="3.4"/>`}
+ for(let k=0;k<24;k++){const a=k*15*Math.PI/180,[x1,y1]=r2(a,108),[x2,y2]=r2(a,119);spk+=`M${x1},${y1}L${x2},${y2}`}
+ const fe=WF.map(d=>`<path d="${d}"/>`).join(''),eye='M-62,0Q0,-50 62,0Q0,50 -62,0Z',tx='font-family:Archivo,sans-serif;font-weight:800;font-size:150px;font-stretch:125%';
+ I.insertAdjacentHTML('beforeend',`<svg id="iw" xmlns="${NS}" aria-hidden="true" opacity="0">
+<defs>
+ <radialGradient id="w-rim" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#a7b0bc"/><stop offset="1" stop-color="#3f4854"/></radialGradient>
+ <linearGradient id="w-wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".55" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
+ <linearGradient id="w-txt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6ebf1"/><stop offset="1" stop-color="#aeb9c6"/></linearGradient>
+ <radialGradient id="w-iris"><stop offset="0" stop-color="#fecaca"/><stop offset=".35" stop-color="#ef4444"/><stop offset="1" stop-color="#450a0a"/></radialGradient>
+ <linearGradient id="w-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="w-eyc"><path d="${eye}"/></clipPath>
+ <filter id="w-glow" x="-40%" y="-60%" width="180%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ef4444" flood-opacity=".6"/></filter>
+</defs>
+<text id="wmt" style="${tx}" visibility="hidden">GÖK</text>
+<path id="wroad" d="" stroke="rgba(148,163,184,.3)" stroke-width="2" stroke-dasharray="18 14" stroke-linecap="round" opacity="0"/>
+<g id="wtire" opacity="0"><g id="wrot">
+ <circle r="104" fill="none" stroke="#262b33" stroke-width="31"/>
+ <path d="${spk}" stroke="#3b424c" stroke-width="5" stroke-linecap="round"/>
+ <circle r="119.5" fill="none" stroke="#5b6573" stroke-width="2"/><circle r="88.5" fill="none" stroke="#5b6573" stroke-width="2"/>
+ <path d="M-84,-74A112,112 0 0 1 40,-105" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="4" stroke-linecap="round"/>
+ <g id="wrim"><circle r="86" fill="url(#w-rim)"/><circle r="86" fill="none" stroke="#e2e8f0" stroke-width="2.5"/><circle r="76" fill="none" stroke="rgba(15,23,42,.35)" stroke-width="2"/>
+  <g fill="#0b0e13" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round">${win}</g>
+  <circle r="23" fill="#e5e7eb" stroke="#94a3b8" stroke-width="2"/><g fill="#64748b">${lug}</g><circle r="8" fill="#dc2626"/></g>
+</g></g>
+<circle id="wpop" r="20" fill="none" stroke="#fff" stroke-width="3" opacity="0"/>
+<g id="weye" opacity="0"><g id="weys">
+ <path d="${eye}" fill="#f8fafc"/>
+ <g clip-path="url(#w-eyc)"><g id="wiris"><circle r="26" fill="url(#w-iris)"/><circle r="11.5" fill="#050505"/><circle cx="-8" cy="-9" r="5.5" fill="#fff" opacity=".9"/></g></g>
+ <path d="${eye}" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+</g></g>
+<ellipse id="wring" fill="none" opacity="0"/>
+<text id="wO" style="${tx}" fill="url(#w-txt)" opacity="0">O</text>
+<rect id="wd1" fill="#fff" opacity="0"/><rect id="wd2" fill="#fff" opacity="0"/>
+<text id="wG" style="${tx}" fill="url(#w-txt)" opacity="0">G</text><text id="wK" style="${tx}" fill="url(#w-txt)" opacity="0">K</text>
+<g id="wwing" opacity="0" transform="scale(1.15)">
+ <g filter="url(#w-glow)" fill="url(#w-wing)"><g id="wl">${fe}</g><g transform="scale(-1,1)"><g id="wr">${fe}</g></g><path id="wv" d="${VV}"/></g>
+ <g id="wgl" fill="#fff" opacity="0">${fe}<g transform="scale(-1,1)">${fe}</g><path d="${VV}"/></g>
+</g>
+<text id="wA" y="${AB}" text-anchor="middle" style="font-family:Tinos,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:172px" fill="url(#w-txt)" opacity="0">AUTO</text>
+<path id="wrope" fill="none" stroke="#d9b779" stroke-width="5" stroke-linecap="round" opacity="0"/>
+<path id="wrope2" fill="none" stroke="#7c5a2c" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/>
+<circle id="wknot" r="6" fill="#c9a465" opacity="0"/>
+<g id="wcar" opacity="0"><g id="wbody">
+ <path d="M205 47 L330 30 L330 70 Z" fill="url(#w-beam)" opacity=".5"/>
+ <path d="M66 66H58q-6 0-6-6V46q0-5 3-8l13-16q3-5 10-5h46q8 0 15 6l21 17 28 4q14 2 16 10l1 6q0 6-6 6h-6M94 66h72" fill="#111827" stroke="#e2e8f0" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+ <path d="M60 40l10-15q2-3 6-3h28v18zM110 22h14q6 0 11 5l15 13h-40z" fill="rgba(148,163,184,.22)" stroke="#cbd5e1" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M52 50h152" stroke="#dc2626" stroke-width="2.4"/>
+ <rect x="51" y="40" width="4" height="8" rx="1.5" fill="#ef4444"/><rect x="199" y="50" width="6" height="4" rx="2" fill="#f8fafc"/>
+ <path d="M52 58h-5" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+</g>
+ <g id="wh1"><circle cx="80" cy="66" r="12.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3.2"/><circle cx="80" cy="66" r="6" fill="none" stroke="#94a3b8" stroke-width="1.6"/><path d="M80 60v12M74 66h12" stroke="#94a3b8" stroke-width="1.4"/></g>
+ <g id="wh2"><circle cx="180" cy="66" r="12.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3.2"/><circle cx="180" cy="66" r="6" fill="none" stroke="#94a3b8" stroke-width="1.6"/><path d="M180 60v12M174 66h12" stroke="#94a3b8" stroke-width="1.4"/></g>
+</g>
+<g id="wsub" opacity="0"><path d="M-128 ${AB+48}h40M88 ${AB+48}h40" stroke="#dc2626" stroke-width="2.4"/><text x="0" y="${AB+55}" text-anchor="middle" style="font-family:Inter,sans-serif;font-weight:600;font-size:20px;letter-spacing:.3em" fill="#94a3b8">OSMANİYE</text></g>
+</svg>`);
+ WS.svg=$('iw');for(const k of['wroad','wtire','wrot','wrim','wpop','weye','weys','wiris','wring','wO','wd1','wd2','wG','wK','wwing','wl','wr','wv','wgl','wA','wrope','wrope2','wknot','wcar','wbody','wh1','wh2','wsub'])WS[k]=$(k);
+ WS.fe=[...WS.wl.children,...WS.wr.children];
+}
+function measureW(){
+ const mt=$('wmt'),L=mt.getComputedTextLength(),x0=-L/2,s=[0,1,2].map(i=>mt.getStartPositionOfChar(i).x),ex=mt.getExtentOfChar(1).width;
+ [['wG',0],['wO',1],['wK',2]].forEach(([id,i])=>{WS[id].setAttribute('x',x0+s[i]);WS[id].setAttribute('y',GB)});
+ // ink box of the O, measured on a canvas with the same font
+ const cv=document.createElement('canvas');cv.width=400;cv.height=320;const c=cv.getContext('2d');
+ c.font='800 150px Archivo';if('fontStretch' in c)c.fontStretch='expanded';
+ const kx=(c.measureText('GÖK').width||L)?L/c.measureText('GÖK').width:1,m=c.measureText('O'),mu=c.measureText('Ö');
+ const left=m.actualBoundingBoxLeft*kx,right=m.actualBoundingBoxRight*kx,asc=m.actualBoundingBoxAscent,des=m.actualBoundingBoxDescent;
+ c.fillStyle='#000';c.fillText('O',50,250);const row=Math.round(250-(asc-des)/2),d=c.getImageData(0,row,400,1).data;let a=-1,b=-1;
+ for(let x=0;x<400;x++){const on=d[x*4+3]>127;if(on&&a<0)a=x;if(!on&&a>=0){b=x;break}}
+ const th=(a>=0&&b>a?b-a:22)*kx;
+ Object.assign(WS,{oCx:x0+s[1]+(right-left)/2,oCy:GB-(asc-des)/2,rx:(left+right)/2,ry:(asc+des)/2,th:th||22,ex});
+ const dt=mu.actualBoundingBoxAscent>asc+10?mu.actualBoundingBoxAscent:asc+36,ds=Math.max(16,th*.95);
+ WS.dot={y:GB-dt,s:ds,dx:WS.rx*.42};
+ WS.aw=$('wA').getComputedTextLength();
+}
+function fitW(){
+ const W=innerWidth,H=innerHeight,sc=Math.min(W/600,H/620,.82),vw=W/sc,vh=H/sc;
+ WS.svg.setAttribute('viewBox',`${-vw/2} ${TY-vh/2} ${vw} ${vh}`);WS.left=-vw/2;WS.right=vw/2;
+ WS.wroad.setAttribute('d',`M${-vw/2} ${AB+4}H${vw/2}`);
+ WS.xs=WS.left-WS.aw/2-RL-260;
+}
+const mixc=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`;
+function drawW(t){
+ const g=WS;if(!g.svg)return;op(g.svg,t>=W0?1:0);if(t<W0)return;
+ // 1. wheel rolls in and settles
+ const pr=seg(t,W0,TR1-W0),x=lerp(g.left-140,0,bko(pr,.9));
+ op(g.wtire,t<O0?1:0);tf(g.wtire,`translate(${x.toFixed(1)},${TY})`);tf(g.wrot,`rotate(${(x/119*57.3).toFixed(1)})`);
+ // 2. rim drops out
+ const q=seg(t,RIM0,450);tf(g.wrim,`rotate(${(q*220).toFixed(1)}) scale(${(1-eio(q)).toFixed(3)})`);op(g.wrim,1-q*q);
+ op(g.wpop,q>0&&q<1?.7*(1-q):0);g.wpop.setAttribute('r',lerp(20,96,eo(q)).toFixed(1));tf(g.wpop,`translate(0,${TY})`);
+ // 3. eye opens, looks around, blinks, closes
+ const pe=eo(seg(t,EYE0,300)),bk=t<BL+110?seg(t,BL,110):1-seg(t,BL+110,170),out=eio(seg(t,EYEOUT,220));
+ op(g.weye,t>=EYE0&&t<EYEOUT+230?1:0);
+ const sy=Math.max(.03,pe*(1-.97*bk)*(1-out)),es=.55+.45*pe;tf(g.weye,`translate(0,${TY})`);tf(g.weys,`scale(${es.toFixed(3)},${(es*sy).toFixed(3)})`);
+ const lt=t-EYE0-320,lx=lt>0&&t<BL-60?Math.sin(lt/720*Math.PI*2)*17*Math.min(1,lt/200):0,ly=lt>0&&t<BL-60?Math.sin(lt/720*Math.PI*4)*3:0;tf(g.wiris,`translate(${lx.toFixed(1)},${ly.toFixed(1)})`);
+ // 4. the tyre ring becomes the O, dots drop on, G and K slide in
+ const po=eio(seg(t,O0,O1-O0)),fx=seg(t,O1-150,200);
+ if(t>=O0){const e=g.wring;e.setAttribute('cx',lerp(0,g.oCx,po));e.setAttribute('cy',lerp(TY,g.oCy,po));e.setAttribute('rx',lerp(104,g.rx-g.th/2,po));e.setAttribute('ry',lerp(104,g.ry-g.th/2,po));
+  e.setAttribute('stroke-width',lerp(31,g.th,po));e.setAttribute('stroke',mixc([44,50,59],[255,255,255],Math.min(1,po*1.3)));op(e,1-fx)}else op(g.wring,0);
+ op(g.wO,fx);
+ const dp=seg(t,O1-80,480),dy=g.dot.y-110*(1-bnc(dp)),ds=g.dot.s;
+ [[g.wd1,-1],[g.wd2,1]].forEach(([d,sg])=>{d.setAttribute('x',g.oCx+sg*g.dot.dx-ds/2);d.setAttribute('y',dy);d.setAttribute('width',ds);d.setAttribute('height',ds);d.setAttribute('rx',ds*.2);op(d,dp*5)});
+ const pk=seg(t,GK0,560),ek=bko(pk,1.3);tf(g.wG,`translate(${(-320*(1-ek)).toFixed(1)},0)`);tf(g.wK,`translate(${(320*(1-ek)).toFixed(1)},0)`);op(g.wG,pk*2.5);op(g.wK,pk*2.5);
+ // 5. wings open
+ const pw=seg(t,WG0,820),a=lerp(80,0,bko(pw,1.1)),ws=lerp(.15,1,eo(pw)),wt=`translate(-30,0) rotate(${(-a).toFixed(1)}) scale(${ws.toFixed(3)}) translate(30,0)`;
+ op(g.wwing,t>=WG0?1:0);tf(g.wl,wt);tf(g.wr,wt);g.fe.forEach((f,j)=>op(f,seg(t,WG0+(j%3)*110,300)));
+ const pv=seg(t,WG0+300,480);tf(g.wv,`translate(0,${(-55*(1-bko(pv))).toFixed(1)})`);op(g.wv,pv*2);
+ op(g.wgl,.75*Math.sin(Math.PI*seg(t,WG0+780,560)));
+ // 6. a car tows AUTO into place, unhooks and drives off
+ const pp=seg(t,P0,P1-P0),xa=lerp(g.xs,0,1-Math.pow(1-pp,2.6)),ax=xa+g.aw/2-6,ay=AB-64,hx0=ax+RL,hy=AB-78.5*CS+58*CS;
+ const pu=seg(t,U0,U1-U0),hx=hx0+(g.right-hx0+40)*Math.pow(pu,2.2);
+ op(g.wA,t>=P0?1:0);g.wA.setAttribute('x',xa.toFixed(1));op(g.wcar,t>=P0&&pu<1?1:0);
+ const mv=(pp>0&&pp<1)||pu>0,bob=mv?Math.sin(t/55)*.9:0;
+ tf(g.wcar,`translate(${(hx-52*CS).toFixed(1)},${(AB-78.5*CS).toFixed(1)}) scale(${CS})`);tf(g.wbody,`translate(0,${bob.toFixed(2)})`);
+ const wr=((hx-g.xs)/(12.5*CS)*57.3).toFixed(1);tf(g.wh1,`rotate(${wr} 80 66)`);tf(g.wh2,`rotate(${wr} 180 66)`);
+ let ex=hx,ey=hy,sag=pp<1?3+Math.sin(t/70)*1.5:lerp(3,26,eo(seg(t,P1,380)));
+ if(t>=U0){const d=eo(seg(t,U0,460));ex=lerp(hx0,ax+RL*.55,d);ey=lerp(hy,AB-2,d);sag=lerp(26,8,d)}
+ const rd=`M${ax.toFixed(1)},${ay}Q${((ax+ex)/2).toFixed(1)},${((ay+ey)/2+sag).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`,ro=t>=P0?1-seg(t,U0+380,420):0;
+ g.wrope.setAttribute('d',rd);g.wrope2.setAttribute('d',rd);op(g.wrope,ro);op(g.wrope2,ro*.8);
+ g.wknot.setAttribute('cx',ax.toFixed(1));g.wknot.setAttribute('cy',ay);op(g.wknot,ro);
+ op(g.wroad,seg(t,P0,400)*(1-seg(t,U0+400,500)));
+ const ps=seg(t,SUB0,600);op(g.wsub,ps);tf(g.wsub,`translate(0,${(10*(1-eo(ps))).toFixed(1)})`);
+}
+
 async function setup(){
+ buildW();try{await Promise.race([Promise.all([document.fonts.load('800 expanded 150px Archivo'),document.fonts.load('italic 700 172px Tinos'),document.fonts.load('600 20px Inter')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}measureW();fitW();addEventListener('resize',()=>{if(!stop)fitW()});
  const THREE=await import('./three.module.js'),{SVGLoader}=await import('./SVGLoader.js');
  const r=new THREE.WebGLRenderer({canvas:$('ic'),antialias:true,alpha:true,powerPreference:'high-performance'});
  r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
@@ -104,18 +254,18 @@ const frame=(t)=>{
  if(em.visible&&T.v){const v=T.v,s=em.scale.x,hh=em.userData.h*s/2;v.set(0,em.position.y+hh,R).project(cam);const top=(1-v.y)/2*innerHeight;v.set(0,em.position.y-hh,R).project(cam);const bot=(1-v.y)/2*innerHeight;T.L.style.setProperty('--et',top+'px');T.L.style.setProperty('--eb',bot+'px')}
  const dz=lerp(D*1.22,D,eo(cl(t/(LAST+300))));
  cam.position.set(Math.sin(t/2400)*.35,.35+Math.sin(t/1800)*.12,R+dz);cam.lookAt(0,cv>0?lerp(0,.35,cv):0,R);
- r.render(scene,cam);
+ if(t<W0+600)r.render(scene,cam);
  return idx;
 };
 
 const run=async()=>{
  const my=++tok,ok=()=>!stop&&my===tok;stop=false;window.gkIntro=1;H.classList.add('intro');scrollTo(0,0);
- I.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ I.getAnimations({subtree:true}).forEach(a=>a.cancel());I.classList.remove('blk');$('ic').style.visibility='';
  try{ready=ready||setup();await ready}catch(e){console.warn(e);ready=null;end();return}
  if(!ok())return;
  window.gkIntro=2;T.fit();
  {const c=actx();if(c&&c.state!=='running'&&!SND.muted)c.resume().then(sndBtn,sndBtn);sndBtn();setTimeout(sndBtn,300)}
- const cues=[[0,()=>whoosh(.55,.4)]];for(let i=1;i<N;i++)cues.push([A0+(i-1)*STEP+HOLD-40,()=>whoosh(.5,.5)]);cues.push([CV+80,()=>whoosh(.85,.6,300,2400)],[EM+260,rumble]);let cue=0;
+ const cues=[[0,()=>whoosh(.55,.4)]];for(let i=1;i<N;i++)cues.push([A0+(i-1)*STEP+HOLD-40,()=>whoosh(.5,.5)]);cues.push([CV+80,()=>whoosh(.85,.6,300,2400)],[W0+60,()=>roll(1.4)],[RIM0+40,()=>whoosh(.4,.35,1500,5200,false)],[EYE0,()=>blip(1100,.05,.12)],[BL,()=>blip(1600,.04,.2)],[O0+40,()=>whoosh(.6,.45,500,2600,false)],[O1+60,()=>blip(760,.07,.22)],[GK0,()=>whoosh(.45,.45)],[WG0+120,rumble],[P0,()=>engine(2.3,52,118,.3)],[U0,()=>{blip(420,.06,.2);engine(1.1,90,240,.34)}]);let cue=0;
  const bn=$('ibn'),L=$('ilogo');let last=-1;
  I.querySelector('.iline b').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:LIFT,fill:'both'});
  $('ic').animate([{opacity:0},{opacity:1}],{duration:500,fill:'both'});
@@ -123,15 +273,13 @@ const run=async()=>{
  const t0=performance.now();let lifted=false;
  T.r.setAnimationLoop(()=>{
   if(!ok()){T.r.setAnimationLoop(null);return}
-  const t=performance.now()-t0,i=frame(t);
+  const t=performance.now()-t0,i=frame(t);drawW(t);
+  if(t>=W0+600&&$('ic').style.visibility!=='hidden')$('ic').style.visibility='hidden';
+  if(t>=W0-150&&!I.classList.contains('blk')){I.classList.add('blk');$('ic').animate([{opacity:1},{opacity:0}],{duration:500,fill:'both'})}
   while(cue<cues.length&&t>=cues[cue][0]){cues[cue][1]();cue++}
   if(i!==last&&t<CV){last=i;bn.textContent=B[i][0];bn.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}
   if(t>=CV&&last!==99){last=99;bn.animate([{opacity:1},{opacity:0}],{duration:200,fill:'both'});
    $('iflash').animate([{opacity:0,transform:'scaleX(.2)'},{opacity:1,offset:.3},{opacity:0,transform:'scaleX(1.3)'}],{duration:800,delay:CVD-240,easing:'ease-out',fill:'both'})}
-  if(t>=TX&&!L.dataset.on){L.dataset.on=1;
-   L.querySelector('.lt').animate([{letterSpacing:'.5em',opacity:0},{letterSpacing:'.03em',opacity:1}],{duration:950,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
-   L.querySelector('.la').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:900,delay:180,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
-   L.querySelector('.ls').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:600,delay:420,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})}
   if(t>=LIFT&&!lifted){lifted=true;I.animate([{transform:'none'},{transform:'translateY(-100%)'}],{duration:END-LIFT,easing:'cubic-bezier(.76,0,.24,1)',fill:'both'}).finished.then(()=>{if(ok())end()},()=>{})}
  });
  L.dataset.on='';
