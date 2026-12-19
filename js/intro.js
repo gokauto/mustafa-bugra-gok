@@ -9,7 +9,7 @@ const MOVE=380,HOLD=400,STEP=MOVE+HOLD,A0=450,N=B.length,LAST=A0+(N-1)*STEP,CV=L
  W0=CV+CVD-100,TR1=W0+1400,RIM0=TR1+150,EYE0=RIM0+550,BL=EYE0+1100,EYEOUT=BL+480,O0=EYEOUT+150,O1=O0+650,GK0=O1+150,WG0=GK0+600,
  P0=WG0+850,P1=P0+2100,U0=P1+250,U1=U0+900,SUB0=U0+300,LIFT=U1+700,END=LIFT+650;
 
-// ---- sound: synthesized in the browser (no files). whooshes as logos swing past, a low rumble for the final emblem.
+// ---- sound: synthesized in the browser (no files). a soft gust of wind each time the logos change.
 const SND={ctx:null,out:null,noise:null,muted:false};
 try{SND.muted=localStorage.getItem('gk-snd')==='0'}catch(e){}
 const actx=()=>{if(SND.ctx)return SND.ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -18,34 +18,13 @@ const actx=()=>{if(SND.ctx)return SND.ctx;const C=window.AudioContext||window.we
  SND.ctx=c;SND.out=comp;SND.noise=b;return c};
 const live=()=>{const c=SND.ctx;return c&&c.state==='running'&&!SND.muted};
 const noiseSrc=(c)=>{const n=c.createBufferSource();n.buffer=SND.noise;n.loop=true;n.loopStart=Math.random();return n};
-const whoosh=(dur=.5,lvl=.5,lo=500,hi=3200,pan=true)=>{if(!live())return;const c=SND.ctx,t=c.currentTime;
- const n=noiseSrc(c),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.Q.value=.8;
- bp.frequency.setValueAtTime(lo,t);bp.frequency.exponentialRampToValueAtTime(hi,t+dur*.45);bp.frequency.exponentialRampToValueAtTime(lo*1.4,t+dur);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- let node=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.setValueAtTime(.7,t);p.pan.linearRampToValueAtTime(-.7,t+dur);g.connect(p);node=p}
- n.connect(bp);bp.connect(g);node.connect(SND.out);n.start(t);n.stop(t+dur+.05)};
-const rumble=()=>{if(!live())return;const c=SND.ctx,t=c.currentTime,D=1.6;
- // filtered noise swell
- const n=noiseSrc(c),lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(1400,t+.2);lp.frequency.exponentialRampToValueAtTime(160,t+D);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+D);n.connect(lp);lp.connect(g);g.connect(SND.out);n.start(t);n.stop(t+D+.05);
- // sub drop
- const o=c.createOscillator(),og=c.createGain();o.type='triangle';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(55,t+.9);
- og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.7,t+.03);og.gain.exponentialRampToValueAtTime(.0001,t+1.2);o.connect(og);og.connect(SND.out);o.start(t);o.stop(t+1.25);
- // airy tail
- setTimeout(()=>whoosh(.9,.22,400,1600,false),60)};
-const blip=(f=900,d=.06,lvl=.2)=>{if(!live())return;const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';
- o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
- o.connect(g);g.connect(SND.out);o.start(t);o.stop(t+d+.08)};
-const roll=(D=1.4)=>{if(!live())return;const c=SND.ctx,t=c.currentTime,n=noiseSrc(c),lp=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
- lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(220,t+D);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.12);g.gain.setValueAtTime(.55,t+D*.6);g.gain.exponentialRampToValueAtTime(.0001,t+D);
- lfo.frequency.setValueAtTime(16,t);lfo.frequency.exponentialRampToValueAtTime(2.5,t+D);lg.gain.value=.22;lfo.connect(lg);lg.connect(g.gain);
- n.connect(lp);lp.connect(g);g.connect(SND.out);n.start(t);lfo.start(t);n.stop(t+D+.05);lfo.stop(t+D+.05)};
-const engine=(D=2,f0=55,f1=120,lvl=.35)=>{if(!live())return;const c=SND.ctx,t=c.currentTime,o=c.createOscillator(),o2=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
- o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+D*.65);o2.frequency.setValueAtTime(f0/2,t);o2.frequency.exponentialRampToValueAtTime(f1/2,t+D*.65);
- lp.type='lowpass';lp.frequency.setValueAtTime(420,t);lp.frequency.exponentialRampToValueAtTime(1100,t+D*.6);lp.Q.value=2;
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.18);g.gain.setValueAtTime(lvl,t+D*.7);g.gain.exponentialRampToValueAtTime(.0001,t+D);
- o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(SND.out);o.start(t);o2.start(t);o.stop(t+D+.05);o2.stop(t+D+.05)};
+const wind=(dur=.9,lvl=.5,pan=true)=>{if(!live())return;const c=SND.ctx,t=c.currentTime;
+ const n=noiseSrc(c),l1=c.createBiquadFilter(),l2=c.createBiquadFilter(),hp=c.createBiquadFilter(),g=c.createGain();
+ l1.type=l2.type='lowpass';l1.Q.value=l2.Q.value=.4;hp.type='highpass';hp.frequency.value=90;
+ [l1,l2].forEach(f=>{f.frequency.setValueAtTime(260,t);f.frequency.linearRampToValueAtTime(820,t+dur*.45);f.frequency.linearRampToValueAtTime(300,t+dur)});
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(lvl,t+dur*.45);g.gain.linearRampToValueAtTime(.0001,t+dur);
+ let node=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.setValueAtTime(.5,t);p.pan.linearRampToValueAtTime(-.5,t+dur);g.connect(p);node=p}
+ n.connect(hp);hp.connect(l1);l1.connect(l2);l2.connect(g);node.connect(SND.out);n.start(t);n.stop(t+dur+.05)};
 const sndBtn=()=>{const b=$('isnd');if(!b)return;const on=live();b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Sesi kapat':'Sesi aç';b.classList.toggle('off',!on)};
 const sndToggle=()=>{const c=actx();if(!c)return;
  if(c.state!=='running'||SND.muted){SND.muted=false;c.resume().then(sndBtn,sndBtn)}else{SND.muted=true;sndBtn()}
@@ -71,8 +50,11 @@ function buildW(){
  <radialGradient id="w-rim" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#f8fafc"/><stop offset=".5" stop-color="#a7b0bc"/><stop offset="1" stop-color="#3f4854"/></radialGradient>
  <linearGradient id="w-wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".55" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
  <linearGradient id="w-txt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6ebf1"/><stop offset="1" stop-color="#aeb9c6"/></linearGradient>
- <radialGradient id="w-iris"><stop offset="0" stop-color="#fecaca"/><stop offset=".35" stop-color="#ef4444"/><stop offset="1" stop-color="#450a0a"/></radialGradient>
+ <radialGradient id="w-iris"><stop offset="0" stop-color="#2a1a0e"/><stop offset=".38" stop-color="#8a6236"/><stop offset=".62" stop-color="#6b4826"/><stop offset=".88" stop-color="#3d2814"/><stop offset="1" stop-color="#140c06"/></radialGradient>
+ <radialGradient id="w-scl" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#f4f1ec"/><stop offset=".7" stop-color="#ddd6cd"/><stop offset="1" stop-color="#a89f95"/></radialGradient>
+ <linearGradient id="w-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e23"/><stop offset="1" stop-color="#2a2e34"/></linearGradient>
  <linearGradient id="w-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <clipPath id="w-lc"><circle r="84"/></clipPath>
  <clipPath id="w-eyc"><path d="${eye}"/></clipPath>
  <filter id="w-glow" x="-40%" y="-60%" width="180%" height="220%"><feDropShadow dx="0" dy="0" stdDeviation="9" flood-color="#ef4444" flood-opacity=".6"/></filter>
 </defs>
@@ -89,9 +71,13 @@ function buildW(){
 </g></g>
 <circle id="wpop" r="20" fill="none" stroke="#fff" stroke-width="3" opacity="0"/>
 <g id="weye" opacity="0"><g id="weys">
- <path d="${eye}" fill="#f8fafc"/>
- <g clip-path="url(#w-eyc)"><g id="wiris"><circle r="26" fill="url(#w-iris)"/><circle r="11.5" fill="#050505"/><circle cx="-8" cy="-9" r="5.5" fill="#fff" opacity=".9"/></g></g>
- <path d="${eye}" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+ <path d="${eye}" fill="url(#w-scl)"/>
+ <g clip-path="url(#w-eyc)">
+  <g id="wiris"><circle r="27" fill="url(#w-iris)"/><g stroke="#c49a5f" stroke-width="1" opacity=".35"><path d="M0,0L26.0,0.0"/><path d="M0,0L25.1,6.7"/><path d="M0,0L22.5,13.0"/><path d="M0,0L18.4,18.4"/><path d="M0,0L13.0,22.5"/><path d="M0,0L6.7,25.1"/><path d="M0,0L-0.0,26.0"/><path d="M0,0L-6.7,25.1"/><path d="M0,0L-13.0,22.5"/><path d="M0,0L-18.4,18.4"/><path d="M0,0L-22.5,13.0"/><path d="M0,0L-25.1,6.7"/><path d="M0,0L-26.0,-0.0"/><path d="M0,0L-25.1,-6.7"/><path d="M0,0L-22.5,-13.0"/><path d="M0,0L-18.4,-18.4"/><path d="M0,0L-13.0,-22.5"/><path d="M0,0L-6.7,-25.1"/><path d="M0,0L0.0,-26.0"/><path d="M0,0L6.7,-25.1"/><path d="M0,0L13.0,-22.5"/><path d="M0,0L18.4,-18.4"/><path d="M0,0L22.5,-13.0"/><path d="M0,0L25.1,-6.7"/></g><circle r="26.5" fill="none" stroke="#120a05" stroke-width="3"/><circle id="wpup" r="10" fill="#040404"/><circle cx="-8" cy="-9" r="3.6" fill="#fff" opacity=".85"/><circle cx="7" cy="6" r="1.6" fill="#fff" opacity=".4"/></g>
+  <path d="M-62,0Q0,-50 62,0" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="10"/>
+ </g>
+ <g clip-path="url(#w-lc)"><path id="wlu" fill="#000"/><path id="wll" fill="#000"/></g>
+ <path id="wlash" fill="none" stroke="rgba(226,232,240,.28)" stroke-width="2" stroke-linecap="round"/>
 </g></g>
 <ellipse id="wring" fill="none" opacity="0"/>
 <text id="wO" style="${tx}" fill="url(#w-txt)" opacity="0">O</text>
@@ -118,7 +104,7 @@ function buildW(){
 </g>
 <g id="wsub" opacity="0"><path d="M-128 ${AB+48}h40M88 ${AB+48}h40" stroke="#dc2626" stroke-width="2.4"/><text x="0" y="${AB+55}" text-anchor="middle" style="font-family:Inter,sans-serif;font-weight:600;font-size:20px;letter-spacing:.3em" fill="#94a3b8">OSMANİYE</text></g>
 </svg>`);
- WS.svg=$('iw');for(const k of['wroad','wtire','wrot','wrim','wpop','weye','weys','wiris','wring','wO','wd1','wd2','wG','wK','wwing','wl','wr','wv','wgl','wA','wrope','wrope2','wknot','wcar','wbody','wh1','wh2','wsub'])WS[k]=$(k);
+ WS.svg=$('iw');for(const k of['wroad','wtire','wrot','wrim','wpop','weye','weys','wiris','wpup','wlu','wll','wlash','wring','wO','wd1','wd2','wG','wK','wwing','wl','wr','wv','wgl','wA','wrope','wrope2','wknot','wcar','wbody','wh1','wh2','wsub'])WS[k]=$(k);
  WS.fe=[...WS.wl.children,...WS.wr.children];
 }
 function measureW(){
@@ -155,8 +141,10 @@ function drawW(t){
  // 3. eye opens, looks around, blinks, closes
  const pe=eo(seg(t,EYE0,300)),bk=t<BL+110?seg(t,BL,110):1-seg(t,BL+110,170),out=eio(seg(t,EYEOUT,220));
  op(g.weye,t>=EYE0&&t<EYEOUT+230?1:0);
- const sy=Math.max(.03,pe*(1-.97*bk)*(1-out)),es=.55+.45*pe;tf(g.weye,`translate(0,${TY})`);tf(g.weys,`scale(${es.toFixed(3)},${(es*sy).toFixed(3)})`);
- const lt=t-EYE0-320,lx=lt>0&&t<BL-60?Math.sin(lt/720*Math.PI*2)*17*Math.min(1,lt/200):0,ly=lt>0&&t<BL-60?Math.sin(lt/720*Math.PI*4)*3:0;tf(g.wiris,`translate(${lx.toFixed(1)},${ly.toFixed(1)})`);
+ const lo=pe*(1-bk)*(1-out),es=.85+.15*pe,hu=lerp(14,-34,lo),hl=lerp(10,40,lo);tf(g.weye,`translate(0,${TY})`);tf(g.weys,`scale(${es.toFixed(3)})`);
+ g.wlu.setAttribute('d',`M-76,-80H76V${hu.toFixed(1)}Q0,${(hu+26).toFixed(1)} -76,${hu.toFixed(1)}Z`);g.wll.setAttribute('d',`M-76,80H76V${hl.toFixed(1)}Q0,${(hl-14).toFixed(1)} -76,${hl.toFixed(1)}Z`);
+ g.wlash.setAttribute('d',`M-62,${hu.toFixed(1)}Q0,${(hu+26).toFixed(1)} 62,${hu.toFixed(1)}`);g.wpup.setAttribute('r',(10-2.5*Math.min(1,Math.max(0,(t-EYE0-200)/600))).toFixed(2));
+ const lt=t-EYE0-320,lx=lt>0&&t<BL-60?Math.sin(lt/900*Math.PI*2)*11*Math.min(1,lt/200):0,ly=lt>0&&t<BL-60?Math.sin(lt/900*Math.PI*4)*1.5:0;tf(g.wiris,`translate(${lx.toFixed(1)},${ly.toFixed(1)})`);
  // 4. the tyre ring becomes the O, dots drop on, G and K slide in
  const po=eio(seg(t,O0,O1-O0)),fx=seg(t,O1-150,200);
  if(t>=O0){const e=g.wring;e.setAttribute('cx',lerp(0,g.oCx,po));e.setAttribute('cy',lerp(TY,g.oCy,po));e.setAttribute('rx',lerp(104,g.rx-g.th/2,po));e.setAttribute('ry',lerp(104,g.ry-g.th/2,po));
@@ -265,7 +253,7 @@ const run=async()=>{
  if(!ok())return;
  window.gkIntro=2;T.fit();
  {const c=actx();if(c&&c.state!=='running'&&!SND.muted)c.resume().then(sndBtn,sndBtn);sndBtn();setTimeout(sndBtn,300)}
- const cues=[[0,()=>whoosh(.55,.4)]];for(let i=1;i<N;i++)cues.push([A0+(i-1)*STEP+HOLD-40,()=>whoosh(.5,.5)]);cues.push([CV+80,()=>whoosh(.85,.6,300,2400)],[W0+60,()=>roll(1.4)],[RIM0+40,()=>whoosh(.4,.35,1500,5200,false)],[EYE0,()=>blip(1100,.05,.12)],[BL,()=>blip(1600,.04,.2)],[O0+40,()=>whoosh(.6,.45,500,2600,false)],[O1+60,()=>blip(760,.07,.22)],[GK0,()=>whoosh(.45,.45)],[WG0+120,rumble],[P0,()=>engine(2.3,52,118,.3)],[U0,()=>{blip(420,.06,.2);engine(1.1,90,240,.34)}]);let cue=0;
+ const cues=[[0,()=>wind(1,.55)]];for(let i=1;i<N;i++)cues.push([A0+(i-1)*STEP+HOLD-120,()=>wind(.85,.6)]);cues.push([CV+60,()=>wind(1.3,.7,false)]);let cue=0;
  const bn=$('ibn'),L=$('ilogo');let last=-1;
  I.querySelector('.iline b').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:LIFT,fill:'both'});
  $('ic').animate([{opacity:0},{opacity:1}],{duration:500,fill:'both'});
