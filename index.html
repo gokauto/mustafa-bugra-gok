@@ -22,7 +22,7 @@
 <meta name="claude:search" content="Osmaniye’deki bir oto galerinin tek sayfalık web sitesi. Ana görselde galerinin kanatlı GÖK AUTO logosu, altında 13+ yıl ve 500+ araç rakamlarıyla (sıfırdan sayan, etrafında dolan kırmızı çemberli) misyon ve vizyon bölümü var; bölümler kaydırdıkça belirir. Açılışta sattığı markaların krom 3D logoları dönen bir platformda tek sahnede geçer, ardından kanatlı amblem açılır. Ziyaretçiler stoktaki ikinci el araçları süzer, üç araca kadar yan yana karşılaştırır, kredi taksitini hesaplar, WhatsApp'tan bilgi ister ve aracını satmak ya da takas için form doldurur. Koyu arduvaz vitrin bandı, kırmızı aksiyon rengi, geniş ve kalın başlıklar, galerideki araçların fotoğraflarıyla.">
 <meta name="page-kind" content="place">
 <meta name="theme-color" content="#1e293b">
-<script>{const h=document.documentElement;let s=null;try{s=sessionStorage.getItem('gk-intro')}catch(e){}if(!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('intro');for(const f of['js/three.core.js','js/three.module.js','js/SVGLoader.js']){const l=document.createElement('link');l.rel='modulepreload';l.href=f;document.head.appendChild(l)}setTimeout(()=>{if(!window.gkIntro)h.classList.remove('intro')},3000);setTimeout(()=>h.classList.remove('intro'),16000)}if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('seq');setTimeout(()=>h.classList.add('seq-go'),18000)}}</script>
+<script>{const h=document.documentElement;let s=null;try{s=sessionStorage.getItem('gk-intro')}catch(e){}if(!s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('intro');for(const f of['js/three.core.js','js/three.module.js','js/SVGLoader.js']){const l=document.createElement('link');l.rel='modulepreload';l.href=f;document.head.appendChild(l)}setTimeout(()=>{if(!window.gkIntro)h.classList.remove('intro')},3000);setTimeout(()=>h.classList.remove('intro'),24000)}if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('seq');setTimeout(()=>h.classList.add('seq-go'),26000)}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&family=Tinos:ital,wght@1,700&display=swap" rel="stylesheet">
@@ -220,6 +220,9 @@ html.intro,html.intro body{overflow:hidden}
 .la{font:italic 700 clamp(56px,9.4vw,118px)/1 Tinos,"Times New Roman",serif;letter-spacing:.02em;opacity:0}
 .lt{font:800 clamp(44px,7.4vw,92px)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:.03em;opacity:0}
 .ls{color:#94a3b8;font-size:16px;opacity:0}
+#iw{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#intro.blk{background:#000;transition:background .6s}#intro::before,#intro::after{transition:opacity .6s}#intro.blk::before,#intro.blk::after{opacity:0}
+#ilogo{display:none}
 .iline{position:absolute;bottom:max(28px,env(safe-area-inset-bottom,0px));width:min(240px,50vw);height:2px;border-radius:2px;background:#1e293b;overflow:hidden;z-index:3}
 .iline b{display:block;height:100%;background:#dc2626;transform:scaleX(0);transform-origin:left}
 .replay{background:none;border:0;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:left;min-height:24px}
@@ -654,7 +657,7 @@ dialog.dt[open]{animation:dtin .35s var(--ease)}
   <div class="di" id="dinfo"></div>
  </div>
 </dialog>
-<script type="module" src="js/intro.js?v=3"></script>
+<script type="module" src="js/intro.js?v=4"></script>
 <script>
 {
 const WA='905492361141',MAPS='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Gök Auto, Galericiler Sitesi 11/D, Osmaniye');
