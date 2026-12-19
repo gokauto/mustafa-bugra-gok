@@ -440,14 +440,23 @@ dialog.dt[open]{animation:dtin .35s var(--ease)}
 .ig .head{align-items:end}
 .ig .igh{display:inline-flex;align-items:center;gap:10px;font:700 20px Inter,sans-serif;color:var(--ink);text-decoration:none}
 .ig .igh svg{width:26px;height:26px}
-.iggrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.iggrid a{position:relative;display:block;aspect-ratio:1;overflow:hidden;border-radius:10px;background:var(--alt)}
+.iggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.iggrid a{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:10px;background:var(--alt)}
 .iggrid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease)}
 .iggrid a::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(220,38,38,.55),rgba(15,23,42,.55));opacity:0;transition:opacity .35s var(--ease)}
 .iggrid a span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;opacity:0;z-index:1;transition:opacity .35s var(--ease),transform .35s var(--ease);transform:scale(.85)}
 .iggrid a span svg{width:34px;height:34px}
 .iggrid a:hover img{transform:scale(1.08)}.iggrid a:hover::after,.iggrid a:hover span{opacity:1}.iggrid a:hover span{transform:none}
-@media(max-width:860px){.iggrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.iggrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.igmore{display:flex;align-items:center;gap:14px;width:fit-content;margin:28px auto 0;padding:12px 22px 12px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;box-shadow:0 6px 20px rgba(15,23,42,.08);transition:transform .2s var(--ease),box-shadow .25s var(--ease),border-color .2s}
+.igmore:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,23,42,.14);border-color:#d6336c}
+.igmore .igic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.igmore .igic svg{width:26px;height:26px}
+.igmore .igt{display:flex;flex-direction:column;line-height:1.2}
+.igmore b{font:800 18px Archivo,sans-serif;font-stretch:110%}
+.igmore small{color:var(--mute);font-size:14px;margin-top:2px}
+.igmore .igar{width:20px;height:20px;color:var(--redt);transition:transform .2s var(--ease)}
+.igmore:hover .igar{transform:translateX(3px)}
 .filters{grid-template-columns:minmax(0,2fr) repeat(6,minmax(0,1fr))}
 .fclear{background:none;border:0;padding:0 0 0 12px;color:var(--redt);font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:underline;min-height:24px}
 @media(prefers-reduced-motion:reduce){dialog.dt[open]{animation:none}.car:hover,.car:hover .pic img,.iggrid a:hover img,.feat .fp:hover>img{transform:none}}
@@ -627,6 +636,7 @@ dialog.dt[open]{animation:dtin .35s var(--ease)}
    <a class="igh" href="https://www.instagram.com/gokauto/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg>@gokauto</a>
   </div>
   <div class="iggrid" id="iggrid"></div>
+  <a class="igmore" href="https://www.instagram.com/gokauto/" target="_blank" rel="noopener"><span class="igic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="#fff"/></svg></span><span class="igt"><b>+ Daha fazla ilan</b><small>instagram.com/gokauto</small></span><svg class="igar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
  </div>
 </section>
 
@@ -752,7 +762,7 @@ D.addEventListener('toggle',()=>{if(D.open)document.documentElement.style.overfl
  <p class="price num">${tl(c.p)}</p><div class="acts"><button class="ghost" type="button" data-open="${c.id}">${cam}Fotoğraflar ve detay</button><a class="btn" href="${esc(wa(`Merhaba, ${name(c)} ilanınız hakkında bilgi almak istiyorum.`))}">WhatsApp'tan sor</a></div></div></article>`}}
 
 /* instagram strip */
-$('iggrid').innerHTML=[['1354530007',1],['1346808154',1],['1355721479',2],['1350815467',3],['1355898422',1],['1350441755',2]].map(([id,n])=>{const c=cars.find(x=>x.id===id);return `<a href="https://www.instagram.com/gokauto/" target="_blank" rel="noopener" aria-label="Instagram'da Gök Auto"><img src="img/g/${id}-${n}.jpg" alt="${esc(name(c))}" loading="lazy" width="1000" height="750"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></span></a>`}).join('');
+$('iggrid').innerHTML=[['Cu2SfhQM0Nj','Audi'],['Cb8CbL8syF8','Mercedes-Benz'],['DZ8FC2ODSMy','BMW'],['CfW-mH5scax','Volvo'],['DXFSLfLjQjV','Audi'],['Dd4U_SljTkk','Audi'],['DfADGLwDX_U','Volkswagen'],['DgamlX-jRp0','Toyota'],['DefJCoDDeHB','Hyundai'],['Der4i8CDYfw','Toyota'],['Dd4Udl4DSwK','Volkswagen'],['Dgz6vsaDXMS','Volkswagen']].map(([c,b],k)=>`<a href="https://www.instagram.com/p/${c}/" target="_blank" rel="noopener" aria-label="Instagram gönderisi: ${b}"><img src="img/ig/ig-${String(k+1).padStart(2,'0')}.jpg?v=3" alt="Gök Auto Instagram gönderisi, ${b}" loading="lazy" width="800" height="600"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg></span></a>`).join('');
 
 draw();
 
