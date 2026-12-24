@@ -683,6 +683,7 @@ const tl=n=>Math.round(n).toLocaleString('tr-TR')+' TL';
 
 const LOGOS=['mercedes-benz','bmw','audi','volkswagen','toyota','hyundai','renault','fiat'],logo=m=>{const k=String(m).toLowerCase().replace(/[^a-z]+/g,'-');return LOGOS.includes(k)?`<img class="bl" src="img/brand/${k}.png" alt="${esc(m)} logosu" width="256" height="256" loading="lazy">`:''};
 const cars=[
+ {id:'1357828232',y:2016,m:'Volkswagen',n:'Polo 1.4 TDI Comfortline',km:145000,f:'Dizel',v:'Otomatik',p:1180000,k:'Hatchback',c:'#c62a1f',col:'Kırmızı',hp:90,cc:1422,cond:'Değişensiz · Tramersiz',note:'Sol ön çamurluk ucu lokal',g:8,url:'https://www.sahibinden.com/ilan/vasita-otomobil-volkswagen-hatasiz-2016-vw-polo-comfortline1.4-dizel-otomatik-cam-tavan-1357828232/detay'},
  {id:'1350815467',y:2018,m:'Toyota',n:'Corolla 1.6 Life',km:107000,f:'Benzin + LPG',v:'Manuel',p:1295000,k:'Sedan',c:'#eef0f2',col:'Beyaz',hp:132,cc:1598,cond:'Boyasız · Tramersiz',g:8,url:'https://www.sahibinden.com/ilan/vasita-otomobil-toyota-boyasiz-tramersiz-2018-corolla-life-107.000-km-lpg-li-1350815467/detay'},
  {id:'1350441755',y:2018,m:'Toyota',n:'Corolla 1.6 Touch',km:111000,f:'Benzin + LPG',v:'Manuel',p:1320000,k:'Sedan',c:'#eef0f2',col:'Beyaz',hp:132,cc:1598,cond:'Boyasız · Tramersiz',g:8,url:'https://www.sahibinden.com/ilan/vasita-otomobil-toyota-boyasiz-tramersiz-2018-corolla-touch-prins-lpg-li-1350441755/detay'},
  {id:'1355898422',y:2010,m:'Volkswagen',n:'Polo 1.4 Comfortline',km:171000,f:'Benzin',v:'Manuel',p:785000,k:'Hatchback',c:'#eef0f2',col:'Beyaz',hp:85,cc:1390,cond:'Boyasız',g:8,url:'https://www.sahibinden.com/ilan/vasita-otomobil-volkswagen-boyasiz-vw-polo-2010-comfortline-171.000-km-1355898422/detay'},
@@ -726,7 +727,7 @@ const drawCmp=()=>{
  const bp=best('p',-1),bk=best('km',-1),by=best('y',1);
  const row=(h,fn,b)=>`<tr><th scope="row">${h}</th>${sel.map(c=>`<td class="num${b&&b(c)?' best':''}">${fn(c)}</td>`).join('')}</tr>`;
  $('ctab').innerHTML=`<thead><tr><th></th>${sel.map(c=>`<th scope="col">${esc(c.m+' '+c.n)}<button class="x" type="button" data-id="${c.id}">Çıkar</button></th>`).join('')}</tr></thead><tbody>`+
-  row('Fiyat',c=>tl(c.p),c=>c.p===bp)+row('Model yılı',c=>c.y,c=>c.y===by)+row('Kilometre',c=>c.km.toLocaleString('tr-TR')+' km',c=>c.km===bk)+row('Kasa',c=>esc(c.k))+row('Yakıt',c=>esc(c.f))+row('Vites',c=>esc(c.v))+row('Motor',c=>c.hp+' hp · '+c.cc+' cc',c=>c.hp===Math.max(...sel.map(x=>x.hp)))+row('Renk',c=>esc(c.col))+row('Boya / tramer',c=>esc(c.cond))+'</tbody>';
+  row('Fiyat',c=>tl(c.p),c=>c.p===bp)+row('Model yılı',c=>c.y,c=>c.y===by)+row('Kilometre',c=>c.km.toLocaleString('tr-TR')+' km',c=>c.km===bk)+row('Kasa',c=>esc(c.k))+row('Yakıt',c=>esc(c.f))+row('Vites',c=>esc(c.v))+row('Motor',c=>c.hp+' hp · '+c.cc+' cc',c=>c.hp===Math.max(...sel.map(x=>x.hp)))+row('Renk',c=>esc(c.col))+row('Boya / tramer',c=>esc([c.cond,c.note].filter(Boolean).join(' · ')))+'</tbody>';
 };
 document.addEventListener('click',e=>{
  if(e.target.closest('.fclear')){['q','fm','fk','ff','fv','fb','fs'].forEach(i=>$(i).value='');draw();return}
@@ -746,7 +747,7 @@ const openCar=(id,n=0)=>{const c=cars.find(x=>x.id===id);if(!c)return;cur=c;last
  const k=c.g||1;$('dthumbs').innerHTML=k>1?Array.from({length:k},(_,i)=>`<button type="button" data-i="${i}" aria-label="Fotoğraf ${i+1}"><img src="${ph(c,i+1,1)}" alt="" loading="lazy" width="220" height="165"></button>`).join(''):'';
  $('dinfo').innerHTML=`<div class="dh"><div><h3 id="dtt">${logo(c.m)}<span>${esc(c.m)} ${esc(c.n)}</span></h3><div class="yr num">${c.y} model · ${c.km.toLocaleString('tr-TR')} km</div></div><button class="x2" type="button" id="dclose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <p class="price num">${tl(c.p)}</p>${badges(c,1)}
- <dl><dt>Model yılı</dt><dd class="num">${c.y}</dd><dt>Kilometre</dt><dd class="num">${c.km.toLocaleString('tr-TR')} km</dd><dt>Yakıt</dt><dd>${esc(c.f)}</dd><dt>Vites</dt><dd>${esc(c.v)}</dd><dt>Kasa</dt><dd>${esc(c.k)}</dd><dt>Motor</dt><dd class="num">${c.hp} hp · ${c.cc} cc</dd><dt>Renk</dt><dd>${esc(c.col)}</dd><dt>Boya / tramer</dt><dd>${esc(c.cond||'Sorunuz')}</dd></dl>
+ <dl><dt>Model yılı</dt><dd class="num">${c.y}</dd><dt>Kilometre</dt><dd class="num">${c.km.toLocaleString('tr-TR')} km</dd><dt>Yakıt</dt><dd>${esc(c.f)}</dd><dt>Vites</dt><dd>${esc(c.v)}</dd><dt>Kasa</dt><dd>${esc(c.k)}</dd><dt>Motor</dt><dd class="num">${c.hp} hp · ${c.cc} cc</dd><dt>Renk</dt><dd>${esc(c.col)}</dd><dt>Boya / tramer</dt><dd>${esc([c.cond||'Sorunuz',c.note].filter(Boolean).join(' · '))}</dd></dl>
  <div class="da"><a class="btn" href="${esc(wa(`Merhaba, ${name(c)} ilanınız hakkında bilgi almak istiyorum.`))}">WhatsApp'tan sor</a><a class="ghost" href="tel:+905492361141">Hemen ara</a><a class="ghost" href="#kredi" data-kredi="${c.id}">Taksit hesapla</a></div>
  <p class="src">Tüm fotoğraflar ve ilan açıklaması: <a href="${esc(c.url)}" target="_blank" rel="noopener">Sahibinden ilanı</a></p>`;
  $('dclose').onclick=()=>D.close();
